@@ -1,0 +1,371 @@
+{
+  "dataset_version": "1.0.0",
+  "description": "Curated 36-question evaluation dataset grounded in DocuMind's three Phase 2 sample documents (PDF, DOCX, TXT). Covers factual, semantic, multi-passage, cross-document, section-specific, and unanswerable queries.",
+  "corpus_documents": [
+    "transformer_architecture_notes.pdf",
+    "rag_systems_overview.docx",
+    "evaluation_methodology.txt"
+  ],
+  "questions": [
+    {
+      "question_id": "q001",
+      "question": "How many identical layers are in the encoder stack and decoder stack of the original Transformer?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "The original Transformer consists of an encoder stack of 6 identical layers and a decoder stack of 6 identical layers.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 1, 1. Overview of the Transformer Architecture"],
+      "relevant_passages": ["an encoder stack of 6 identical layers and a decoder stack of 6 identical layers"]
+    },
+    {
+      "question_id": "q002",
+      "question": "How many parallel attention heads and per-head dimensions are used in Multi-Head Attention with d_model = 512?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "It uses h = 8 parallel attention heads, each with dimension d_k = d_v = 64.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 2, 3. Multi-Head Attention and Feed-Forward Sublayers"],
+      "relevant_passages": ["projects Q, K, and V into h = 8 parallel subspaces of dimension d_k = d_v = 64"]
+    },
+    {
+      "question_id": "q003",
+      "question": "What Adam optimizer hyperparameters and warmup steps were used in the original Transformer?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "It used Adam with beta1 = 0.9, beta2 = 0.98, epsilon = 1e-9, and a linear learning-rate warmup of 4,000 steps.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 3, 6. Training Details and Regularization"],
+      "relevant_passages": ["beta1 = 0.9, beta2 = 0.98, and epsilon = 1e-9", "linearly warmed up for 4,000 steps"]
+    },
+    {
+      "question_id": "q004",
+      "question": "What is the hard maximum sequence length of BAAI/bge-small-en-v1.5 and what chunk size range does DocuMind target?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "BAAI/bge-small-en-v1.5 has a hard maximum sequence length of 512 tokens including special tokens ([CLS] and [SEP]); DocuMind targets 350 to 400 tokens per chunk with 50 to 75 tokens of overlap.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["2. Document Ingestion and Tokenizer-Aware Chunking, paragraph 7"],
+      "relevant_passages": ["hard maximum sequence length is 512 tokens including special tokens ([CLS] and [SEP])", "target 350 to 400 tokens per chunk with 50 to 75 tokens of overlap"]
+    },
+    {
+      "question_id": "q005",
+      "question": "What embedding dimensionality does bge-small-en-v1.5 produce?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "bge-small-en-v1.5 produces 384-dimensional embeddings.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["3. Dense Vector Retrieval vs BM25 Keyword Search, paragraph 9"],
+      "relevant_passages": ["384-dimensional embedding space (for bge-small-en-v1.5)"]
+    },
+    {
+      "question_id": "q006",
+      "question": "Approximately how much memory does BAAI/bge-reranker-base consume?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "BAAI/bge-reranker-base has an approximate memory footprint of 1.1 GB.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["4. Cross-Encoder Reranking, paragraph 13"],
+      "relevant_passages": ["memory footprint (~1.1 GB for bge-reranker-base)"]
+    },
+    {
+      "question_id": "q007",
+      "question": "What reciprocal rank values correspond to first relevant chunks appearing at positions 1, 2, and 4?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "Rank 1 gives 1.0, rank 2 gives 0.5, and rank 4 gives 0.25.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["2. Core Retrieval Metrics, lines 13-13 (paragraph 5)"],
+      "relevant_passages": ["at rank 1, its reciprocal rank is 1.0; at rank 2 it is 0.5; at rank 4 it is 0.25"]
+    },
+    {
+      "question_id": "q008",
+      "question": "What size evaluation dataset does DocuMind create before tuning prompts or adding complex retrieval stages?",
+      "category": "direct_factual",
+      "answerability_status": "answerable",
+      "reference_answer": "DocuMind creates a curated dataset of 30 to 50 manually reviewed questions.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["1. Principles of RAG Evaluation, lines 5-5 (paragraph 2)"],
+      "relevant_passages": ["curated dataset of 30 to 50 manually reviewed questions"]
+    },
+    {
+      "question_id": "q009",
+      "question": "Why does dot-product attention divide scores by the square root of the key dimension?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "Scaling by sqrt(d_k) keeps dot products from pushing softmax into flat saturation regions where gradients shrink to near zero.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 1, 2. Scaled Dot-Product Attention"],
+      "relevant_passages": ["prevents large dot products from pushing the softmax function into saturation regions where gradients become extremely small"]
+    },
+    {
+      "question_id": "q010",
+      "question": "How do Transformers track word order without recurrent layers?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "They inject positional encodings into input embeddings—originally fixed sine/cosine waves for even/odd dimensions, and commonly RoPE in modern decoder-only models.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 2, 4. Positional Encoding"],
+      "relevant_passages": ["sine for even embedding dimensions and cosine for odd embedding dimensions", "Rotary Position Embeddings (RoPE)"]
+    },
+    {
+      "question_id": "q011",
+      "question": "Why does splitting documents by character length fail for transformer embedding models?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "Character counts are unreliable because formulas, technical notation, and URLs tokenize into many more tokens per character than plain prose, risking chunks exceeding the 512-token limit.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["2. Document Ingestion and Tokenizer-Aware Chunking, paragraph 7"],
+      "relevant_passages": ["Character-based chunking is unreliable because technical notation, formulas, and URLs produce far more tokens per character than plain prose"]
+    },
+    {
+      "question_id": "q012",
+      "question": "When is keyword-based BM25 retrieval preferred over dense embeddings?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "BM25 excels when queries contain exact identifiers, acronyms, model names, hyperparameter codes, or rare technical terms that dense vectors may smooth over.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["3. Dense Vector Retrieval vs BM25 Keyword Search, paragraph 10"],
+      "relevant_passages": ["BM25 excels on exact identifiers, acronyms, model names, hyperparameter codes, and rare technical terms"]
+    },
+    {
+      "question_id": "q013",
+      "question": "Why shouldn't developers evaluate a RAG system solely on final generated answers?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "End-to-end-only evaluation obscures whether failures occurred because retrieval missed the right context or because the generator ignored valid context.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["1. Principles of RAG Evaluation, lines 3-3 (paragraph 1)"],
+      "relevant_passages": ["hides whether a failure came from missing context (a retrieval error) or from ignoring valid context (a generation error)"]
+    },
+    {
+      "question_id": "q014",
+      "question": "How does Reciprocal Rank Fusion handle differences between dense cosine scores and BM25 scores?",
+      "category": "semantic",
+      "answerability_status": "answerable",
+      "reference_answer": "RRF combines ranked candidate lists by rank rather than comparing incompatible raw similarity score scales directly.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["3. Dense Vector Retrieval vs BM25 Keyword Search, paragraph 10"],
+      "relevant_passages": ["Reciprocal Rank Fusion (RRF), which avoids comparing incompatible raw similarity scores directly"]
+    },
+    {
+      "question_id": "q015",
+      "question": "How do decoder masking and KV caching work together across training and inference?",
+      "category": "multi_passage",
+      "answerability_status": "answerable",
+      "reference_answer": "During training, masked self-attention sets future logits above the diagonal to negative infinity so predictions only depend on earlier tokens; during autoregressive inference, a KV cache reuses previously computed Key and Value tensors to speed up one-token-at-a-time generation.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 3, 5. Decoder Masking and Autoregressive Generation"],
+      "relevant_passages": ["sets upper-triangular attention logits (above the main diagonal) to negative infinity before softmax", "caching previously computed Key and Value tensors in a KV cache"]
+    },
+    {
+      "question_id": "q016",
+      "question": "What regularization methods are described for the original Transformer, and what effect does label smoothing have?",
+      "category": "multi_passage",
+      "answerability_status": "answerable",
+      "reference_answer": "It combined residual dropout of 0.1 and label smoothing of 0.1. Label smoothing lowers target confidence on the gold token, slightly raising perplexity while improving accuracy and BLEU score.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 3, 6. Training Details and Regularization"],
+      "relevant_passages": ["residual dropout of 0.1 and label smoothing of 0.1", "increases perplexity marginally but improves downstream accuracy and BLEU score"]
+    },
+    {
+      "question_id": "q017",
+      "question": "How does DocuMind prevent both hallucinations and malicious prompt injections from uploaded documents?",
+      "category": "multi_passage",
+      "answerability_status": "answerable",
+      "reference_answer": "It uses evidence-only system prompts, insufficient-context abstention rules, deterministic post-generation citation validation, explicit untrusted-context delimiters around retrieved text, and forbids arbitrary tool execution triggered by documents.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["5. Hallucinations, Abstention, and Prompt Injection Defense, paragraphs 15-16"],
+      "relevant_passages": ["strict evidence-only system prompts, explicit insufficient-context abstention rules", "Wrapping retrieved passages in explicit untrusted-context delimiters"]
+    },
+    {
+      "question_id": "q018",
+      "question": "Compare bi-encoder retrieval and cross-encoder reranking in terms of query-passage interaction and compute cost.",
+      "category": "multi_passage",
+      "answerability_status": "answerable",
+      "reference_answer": "Bi-encoders encode queries and chunks separately for fast indexing without cross-token interaction. Cross-encoders jointly attend over concatenated (query, passage) pairs for sharper relevance ordering on top 20-30 candidates, but require a forward pass per passage and higher memory/latency (~1.1 GB).",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["4. Cross-Encoder Reranking, paragraphs 12-13"],
+      "relevant_passages": ["encode the query and each document chunk separately", "jointly attends over the concatenated (query, passage) pair", "must run a full transformer forward pass for every candidate passage"]
+    },
+    {
+      "question_id": "q019",
+      "question": "Summarize the five comparative RAG experiments planned in DocuMind.",
+      "category": "multi_passage",
+      "answerability_status": "answerable",
+      "reference_answer": "E1: dense vector baseline; E2: alternative embedding model; E3: hybrid dense plus BM25 search; E4: hybrid search with cross-encoder reranking; E5: tuned chunking and retrieval hyperparameters.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["5. Latency, Reliability, and Experiment Tracking, lines 33-33 (paragraph 12)"],
+      "relevant_passages": ["E1 uses dense vector search as the baseline, E2 compares an alternative embedding model, E3 tests hybrid dense plus BM25 search, E4 adds cross-encoder reranking, and E5 tunes chunking and retrieval hyperparameters"]
+    },
+    {
+      "question_id": "q020",
+      "question": "How do the Transformer notes and the RAG overview both explain why long documents cannot be processed naively?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "Standard self-attention scales quadratically O(n^2) in time and memory, and BERT-based sentence encoders enforce a fixed 512-token limit (including [CLS]/[SEP]) that silently truncates oversized text—requiring tokenizer-aware chunking and selective retrieval.",
+      "expected_sources": ["transformer_architecture_notes.pdf", "rag_systems_overview.docx"],
+      "expected_locations": ["p. 4, 7-8", "2. Document Ingestion and Tokenizer-Aware Chunking, paragraph 7"],
+      "relevant_passages": ["O(n^2) time and O(n^2) memory complexity", "inherit fixed sequence limits (commonly 512 tokens)", "hard maximum sequence length is 512 tokens including special tokens ([CLS] and [SEP])"]
+    },
+    {
+      "question_id": "q021",
+      "question": "How do the three documents collectively address hallucinations in language models?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "The Transformer notes explain that ungrounded models rely solely on static weights and hallucinate on niche/private docs; the RAG overview mitigates this via retrieved context, abstention rules, and citation validation; the evaluation methodology tests faithfulness and abstention accuracy on unanswerable questions.",
+      "expected_sources": ["transformer_architecture_notes.pdf", "rag_systems_overview.docx", "evaluation_methodology.txt"],
+      "expected_locations": ["p. 4, 7. Limitations of Standard Attention", "5. Hallucinations, Abstention, and Prompt Injection Defense, paragraph 15", "3-4 (paragraphs 6, 9-10)"],
+      "relevant_passages": ["Without external grounding such as retrieval, language models can produce plausible-sounding hallucinations", "emits claims unsupported by retrieved evidence or invents citations", "Faithfulness measures whether every factual claim in the generated answer is supported by the retrieved context"]
+    },
+    {
+      "question_id": "q022",
+      "question": "Why does DocuMind target local Apple Silicon hardware with 16 GB unified memory, and what trade-offs does that imply?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "Compact embedding models, tokenizer-aware chunking, and Qwen2.5 3B Instruct run quickly on 16 GB Apple Silicon laptops, but require concise prompts, careful context budgets, optional reranking (~1.1 GB), and latency tracking across shared memory.",
+      "expected_sources": ["transformer_architecture_notes.pdf", "rag_systems_overview.docx", "evaluation_methodology.txt"],
+      "expected_locations": ["p. 4, 8. Practical Implications for Local Document Intelligence", "4 & 6 (paragraphs 13, 18)", "5. Latency, Reliability, and Experiment Tracking, line 31"],
+      "relevant_passages": ["Apple Silicon laptops with 16 GB of unified memory", "Qwen2.5 3B Instruct run quickly on 16 GB Apple Silicon laptops", "CPU/GPU memory is shared across services"]
+    },
+    {
+      "question_id": "q023",
+      "question": "What connects Recall@K in the evaluation methodology to the RAG limitations described in the overview?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "RAG quality is bounded by retrieval recall: if the relevant chunk never enters the top-K context window, even a strong generator cannot answer accurately. Recall@K directly quantifies the fraction of expected supporting passages retrieved within top K.",
+      "expected_sources": ["rag_systems_overview.docx", "evaluation_methodology.txt"],
+      "expected_locations": ["6. Limitations and Operational Trade-offs, paragraph 18", "2. Core Retrieval Metrics, line 9 (paragraph 3)"],
+      "relevant_passages": ["RAG quality is strictly bounded by retrieval recall", "Recall@K measures the fraction of relevant documents or passages successfully retrieved within the top K results"]
+    },
+    {
+      "question_id": "q024",
+      "question": "How is reranking described in both the RAG overview and the experiment tracking plan?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "The RAG overview recommends keeping bge-reranker-base optional and evaluating its gain against latency/memory before defaulting it on; the evaluation methodology tests it specifically in experiment E4 on top of hybrid search.",
+      "expected_sources": ["rag_systems_overview.docx", "evaluation_methodology.txt"],
+      "expected_locations": ["4. Cross-Encoder Reranking, paragraph 13", "5. Latency, Reliability, and Experiment Tracking, line 33"],
+      "relevant_passages": ["keeps reranking optional and evaluates its measured gain against latency", "E4 adds cross-encoder reranking"]
+    },
+    {
+      "question_id": "q025",
+      "question": "How do the Transformer notes and the RAG overview complement each other regarding attention architecture and chunking limits?",
+      "category": "cross_document",
+      "answerability_status": "answerable",
+      "reference_answer": "The Transformer notes describe how attention encodes sequences up to a fixed context window (commonly 512 tokens for BERT-based encoders), while the RAG overview translates that constraint into tokenizer-aware chunking targeting 350 to 400 tokens with 50 to 75 tokens of overlap using the embedding model's own tokenizer.",
+      "expected_sources": ["transformer_architecture_notes.pdf", "rag_systems_overview.docx"],
+      "expected_locations": ["p. 4, 8. Practical Implications for Local Document Intelligence", "2. Document Ingestion and Tokenizer-Aware Chunking, paragraph 7"],
+      "relevant_passages": ["combining a compact embedding encoder with tokenizer-aware chunking, selective top-K retrieval", "target 350 to 400 tokens per chunk with 50 to 75 tokens of overlap"]
+    },
+    {
+      "question_id": "q026",
+      "question": "According to section 3 of transformer_architecture_notes.pdf, what follows the attention sublayer in each encoder and decoder block?",
+      "category": "section_specific",
+      "answerability_status": "answerable",
+      "reference_answer": "A position-wise two-layer feed-forward network expanding hidden dimension from 512 to 2048 with a non-linear activation, wrapped with residual connections and Layer Normalization.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 2, 3. Multi-Head Attention and Feed-Forward Sublayers"],
+      "relevant_passages": ["position-wise two-layer feed-forward network expanding the hidden dimension from 512 to 2048"]
+    },
+    {
+      "question_id": "q027",
+      "question": "According to section 1 of rag_systems_overview.docx, list the three main benefits of combining a language model with an external knowledge index.",
+      "category": "section_specific",
+      "answerability_status": "answerable",
+      "reference_answer": "It reduces hallucinations, enables immediate updates when new documents are uploaded, and provides verifiable citations back to source passages.",
+      "expected_sources": ["rag_systems_overview.docx"],
+      "expected_locations": ["1. Why Retrieval-Augmented Generation Exists, paragraph 3"],
+      "relevant_passages": ["reduces hallucinations, enables immediate updates when new documents are uploaded, and provides verifiable citations"]
+    },
+    {
+      "question_id": "q028",
+      "question": "In section 3 of evaluation_methodology.txt, what distinguishes Answer Relevancy from Context Precision?",
+      "category": "section_specific",
+      "answerability_status": "answerable",
+      "reference_answer": "Answer Relevancy checks whether the generated answer directly and completely addresses the question; Context Precision checks whether relevant passages are ranked ahead of irrelevant passages in the retrieved context.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["3. Generation Quality Metrics, lines 19-21 (paragraphs 7-8)"],
+      "relevant_passages": ["Answer Relevancy measures how directly and completely the generated answer addresses the user question", "Context Precision evaluates whether relevant passages are ranked ahead of irrelevant passages"]
+    },
+    {
+      "question_id": "q029",
+      "question": "In section 4 of evaluation_methodology.txt, what must be empty for unanswerable evaluation items?",
+      "category": "section_specific",
+      "answerability_status": "answerable",
+      "reference_answer": "Both expected_sources and relevant_passages lists must be strictly empty.",
+      "expected_sources": ["evaluation_methodology.txt"],
+      "expected_locations": ["4. Unanswerable Questions and Abstention Testing, line 25 (paragraph 9)"],
+      "relevant_passages": ["expected_sources and relevant_passages lists are strictly empty"]
+    },
+    {
+      "question_id": "q030",
+      "question": "In section 5 of transformer_architecture_notes.pdf, what role does cross-attention serve in encoder-decoder models?",
+      "category": "section_specific",
+      "answerability_status": "answerable",
+      "reference_answer": "Cross-attention lets decoder queries attend over encoder keys and values so outputs such as translation or summarization stay anchored to the source text.",
+      "expected_sources": ["transformer_architecture_notes.pdf"],
+      "expected_locations": ["p. 3, 5. Decoder Masking and Autoregressive Generation"],
+      "relevant_passages": ["lets decoder queries attend over encoder keys and values so translation or summarization remains anchored to the source text"]
+    },
+    {
+      "question_id": "q031",
+      "question": "What was the exact WMT 2014 English-to-German BLEU score achieved by the Transformer-Big model?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    },
+    {
+      "question_id": "q032",
+      "question": "Which exact PostgreSQL version and connection pool size does DocuMind deploy in production?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    },
+    {
+      "question_id": "q033",
+      "question": "What was the measured Recall@5 improvement of experiment E4 over experiment E1 on DocuMind's dataset?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    },
+    {
+      "question_id": "q034",
+      "question": "How many parameters and training tokens were used to pre-train Qwen2.5 3B Instruct?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    },
+    {
+      "question_id": "q035",
+      "question": "What pricing tier does Qdrant Cloud charge for a 10-million-vector production cluster?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    },
+    {
+      "question_id": "q036",
+      "question": "Which FlashAttention-2 CUDA kernel block sizes minimize SRAM bank conflicts on NVIDIA H100 GPUs?",
+      "category": "unanswerable",
+      "answerability_status": "unanswerable",
+      "reference_answer": null,
+      "expected_sources": [],
+      "expected_locations": [],
+      "relevant_passages": []
+    }
+  ]
+}

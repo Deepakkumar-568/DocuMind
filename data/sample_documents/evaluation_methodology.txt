@@ -1,0 +1,33 @@
+# 1. Principles of RAG Evaluation
+
+Evaluating a Retrieval-Augmented Generation system requires measuring retrieval and generation separately. Evaluating only end-to-end answers hides whether a failure came from missing context (a retrieval error) or from ignoring valid context (a generation error).
+
+DocuMind begins evaluation early by creating a curated dataset of 30 to 50 manually reviewed questions before tuning prompts or adding complex retrieval stages. Every evaluation item records a question ID, category, answerability status, reference answer, expected source documents, expected locations, and supporting passages.
+
+# 2. Core Retrieval Metrics
+
+Recall@K measures the fraction of relevant documents or passages successfully retrieved within the top K results. A Recall@5 score of 0.80 means 80 percent of expected supporting items appeared somewhere in the top 5 returned chunks.
+
+Precision@K measures the fraction of the top K returned results that are actually relevant. Higher precision reduces noisy context sent to the language model, lowering token cost and hallucination risk.
+
+Mean Reciprocal Rank (MRR) evaluates ranking quality by averaging 1 divided by the rank position of the first relevant result across all answerable queries. If the first relevant chunk appears at rank 1, its reciprocal rank is 1.0; at rank 2 it is 0.5; at rank 4 it is 0.25.
+
+# 3. Generation Quality Metrics
+
+Faithfulness measures whether every factual claim in the generated answer is supported by the retrieved context rather than invented from parametric memory or external guesses.
+
+Answer Relevancy measures how directly and completely the generated answer addresses the user question without drifting off-topic or adding unnecessary filler.
+
+Context Precision evaluates whether relevant passages are ranked ahead of irrelevant passages inside the retrieved context window.
+
+# 4. Unanswerable Questions and Abstention Testing
+
+A trustworthy research assistant must recognize when the uploaded corpus does not contain sufficient evidence. Evaluation datasets must include unanswerable questions whose expected_sources and relevant_passages lists are strictly empty.
+
+During evaluation, unanswerable questions test abstention accuracy: the system should clearly state that the documents do not provide enough information rather than fabricating an answer or citing unrelated pages.
+
+# 5. Latency, Reliability, and Experiment Tracking
+
+System performance tracking records retrieval latency, generation latency, total query latency, token usage where available, and request error rate. Faster response times matter especially on local laptop hardware where CPU/GPU memory is shared across services.
+
+DocuMind tracks five comparative experiments: E1 uses dense vector search as the baseline, E2 compares an alternative embedding model, E3 tests hybrid dense plus BM25 search, E4 adds cross-encoder reranking, and E5 tunes chunking and retrieval hyperparameters. Every experiment stores its configuration, model version, dataset version, metrics, and execution time. No benchmark number may ever be fabricated.

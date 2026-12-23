@@ -1,0 +1,39 @@
+# =============================================================================
+# DocuMind Dependencies (Phases 1–5)
+# Additional dependencies are added incrementally per phase:
+#   Phase 6: rank-bm25
+#   Phase 7: ragas (optional eval environment)
+# Optional (only needed for scanned PDF OCR fallback):
+#   pytesseract (plus system binary: `brew install tesseract`)
+# =============================================================================
+
+# Web API & Validation
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0
+
+# Database ORM
+sqlalchemy>=2.0.35,<3.0.0
+
+# Document Processing (Phase 2)
+PyMuPDF>=1.24.0,<2.0.0
+python-docx>=1.1.0,<2.0.0
+Pillow>=10.4.0,<13.0.0
+
+# Embeddings, Tokenizer & Vector Database (Phases 2–3; ARM64 CPU/MPS, no CUDA)
+torch>=2.4.0,<3.0.0
+transformers>=4.44.0,<5.0.0
+sentence-transformers>=3.2.0,<6.0.0
+qdrant-client>=1.12.0,<2.0.0
+
+# Frontend UI (Phase 5)
+streamlit>=1.39.0,<2.0.0
+
+# Lexical Retrieval (Phase 6)
+rank-bm25>=0.2.2,<1.0.0
+
+# Testing
+pytest>=8.3.0,<9.0.0
+httpx>=0.27.0,<1.0.0

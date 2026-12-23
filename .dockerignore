@@ -1,0 +1,40 @@
+# Version control & local IDE
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# Python local environments & caches
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+
+# Secrets & local env files (never bake into images)
+.env
+.env.*
+!.env.example
+
+# Local runtime state & databases
+*.db
+*.sqlite
+*.sqlite3
+*.log
+data/uploads
+data/processed
+data/qdrant
+
+# Model caches (downloaded or mounted at runtime)
+.cache
+huggingface
+models
+
+# Docs & test artifacts unnecessary in runtime images
+docs
+backend/tests
+scripts
+README.md

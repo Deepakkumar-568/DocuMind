@@ -1,0 +1,68 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Databases & Runtime Data
+*.db
+*.sqlite
+*.sqlite3
+data/uploads/*
+data/processed/*
+data/qdrant/*
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+!data/sample_documents/
+
+# Model Weights & Caches
+.cache/
+huggingface/
+models/
+
+# Evaluation generated outputs (keep curated datasets committed)
+evaluation/results/*.json
+evaluation/reports/*.md
+
+# macOS & IDE
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Uploaded and processed documents
+data/uploads/
+data/processed/
+
+# Qdrant
+data/qdrant/
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+.DS_Store
