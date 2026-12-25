@@ -1,8 +1,5 @@
 # DocuMind
-
-
 DocuMind is a private, modular AI document research assistant built with a clean 6-layer architecture and a direct Python Retrieval-Augmented Generation (RAG) pipeline—zero heavy orchestration frameworks (no LangChain, LlamaIndex, or LangGraph).
-
 Users can upload **PDF**, **DOCX**, and **TXT** documents, search using dense vector embeddings, BM25 lexical matching, or hybrid RRF fusion (with optional cross-encoder reranking), ask grounded multi-turn questions with verified source-specific citations, generate hierarchical summaries, compare research papers, and inspect reproducible evaluation metrics.
 
 ---
@@ -74,9 +71,6 @@ streamlit run frontend/app.py
 
 ## Docker Compose Deployment (Native macOS Ollama)
 
-> **Important:** Docker Desktop/Colima is **not yet installed** on the development host, so Docker image builds and container startup are **authored and statically validated** (see `test_deployment_config.py`) but **not yet executed live**.
-
-Once Docker Desktop (or Colima) is installed:
 ```bash
 # Keep Ollama running natively on macOS so it uses Metal GPU acceleration:
 ollama serve   # (or launch Ollama.app)
