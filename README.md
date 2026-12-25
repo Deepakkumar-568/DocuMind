@@ -1,6 +1,5 @@
 # DocuMind
 
-> **Status:** Phase 8 Complete — Native macOS deployment verified; Docker Compose files authored & validated *(Docker image build pending Docker installation on host)*
 
 DocuMind is a private, modular AI document research assistant built with a clean 6-layer architecture and a direct Python Retrieval-Augmented Generation (RAG) pipeline—zero heavy orchestration frameworks (no LangChain, LlamaIndex, or LangGraph).
 
