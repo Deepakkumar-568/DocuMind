@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from app.ai_engine.generation.citation_validator import (
     ValidatedCitation,
+    strip_all_citations,
     strip_invalid_inline_citations,
     validate_citations,
 )
@@ -102,10 +103,13 @@ class RAGGenerator:
             )
 
         validation = validate_citations(llm_response.content, source_map)
-        cleaned_answer = strip_invalid_inline_citations(
-            llm_response.content,
-            validation.invalid_labels,
-        )
+        if validation.evidence_status == EvidenceStatus.INSUFFICIENT:
+            cleaned_answer = strip_all_citations(llm_response.content)
+        else:
+            cleaned_answer = strip_invalid_inline_citations(
+                llm_response.content,
+                validation.invalid_labels,
+            )
         return RAGAnswer(
             answer=cleaned_answer,
             citations=validation.citations,

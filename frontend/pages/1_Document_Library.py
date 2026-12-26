@@ -84,18 +84,20 @@ with st.expander(f"Manage Collections ({len(collections)})", expanded=len(collec
                     f"<span style='color:#64748B;font-size:0.81rem;'>{desc}</span>",
                     unsafe_allow_html=True,
                 )
-                if row_b.button(
-                    "Delete",
-                    key=f"del_col_{col['collection_id']}",
-                    width="stretch",
-                    help="Delete collection and all documents inside",
-                ):
-                    try:
-                        client.delete_collection(col["collection_id"])
-                        st.success(f"Deleted collection **{col['name']}**.")
-                        st.rerun()
-                    except APIClientError as exc:
-                        st.error(exc.message)
+                with row_b.popover("Delete", width="stretch"):
+                    st.caption(f"Delete **{col['name']}** and all documents/vectors inside?")
+                    if st.button(
+                        "Confirm Delete",
+                        key=f"del_col_{col['collection_id']}",
+                        type="primary",
+                        width="stretch",
+                    ):
+                        try:
+                            client.delete_collection(col["collection_id"])
+                            st.success(f"Deleted collection **{col['name']}**.")
+                            st.rerun()
+                        except APIClientError as exc:
+                            st.error(exc.message)
         else:
             render_empty_state(
                 "No collections yet",
@@ -234,14 +236,21 @@ for doc in visible_docs:
                         st.rerun()
                     except APIClientError as exc:
                         st.error(exc.message)
-            if b2.button("Delete", key=f"del_{doc['document_id']}", width="stretch"):
-                with st.spinner("Removing document, chunks, and vectors..."):
-                    try:
-                        client.delete_document(doc["document_id"])
-                        st.success("Deleted.")
-                        st.rerun()
-                    except APIClientError as exc:
-                        st.error(exc.message)
+            with b2.popover("Delete", width="stretch"):
+                st.caption(f"Remove **{doc['filename']}**, chunks, and vectors?")
+                if st.button(
+                    "Confirm Delete",
+                    key=f"del_{doc['document_id']}",
+                    type="primary",
+                    width="stretch",
+                ):
+                    with st.spinner("Removing document, chunks, and vectors..."):
+                        try:
+                            client.delete_document(doc["document_id"])
+                            st.success("Deleted.")
+                            st.rerun()
+                        except APIClientError as exc:
+                            st.error(exc.message)
 
         with st.expander("Preview Metadata & Extracted Chunks", expanded=False):
             st.caption(

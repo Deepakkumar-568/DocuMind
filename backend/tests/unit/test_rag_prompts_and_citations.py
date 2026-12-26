@@ -150,3 +150,46 @@ def test_strip_invalid_inline_citations_handles_mixed_repeated_and_valid_markers
     assert [c.source_label for c in ans.citations] == ["S1"]
     assert ans.invalid_citations == ["S5", "S9"]
     assert ans.evidence_status == EvidenceStatus.PARTIAL
+
+
+def test_abstention_strips_all_dangling_citation_markers() -> None:
+    """Regression test for BUG-QA-01: abstention text must not keep [S1], [S2], [S3]."""
+    from app.ai_engine.generation.citation_validator import strip_all_citations
+
+    raw = "The provided documents do not contain enough information to answer the question. [S1], [S2], [S3]."
+    cleaned = strip_all_citations(raw)
+    assert cleaned == "The provided documents do not contain enough information to answer the question."
+    assert "[S" not in cleaned
+
+    class _AbstainLLM:
+        model_name = "mock-3b"
+
+        def generate(self, messages, *, temperature=0.1, max_tokens=768):
+            from app.domain.interfaces.llm import LLMResponse
+
+            return LLMResponse(
+                content=raw,
+                model_name=self.model_name,
+                generation_latency_ms=10.0,
+            )
+
+        def health_check(self) -> bool:
+            return True
+
+    passage = RetrievedPassage(
+        rank=1,
+        chunk_id="c1",
+        document_id="d1",
+        collection_id="col1",
+        text="Unrelated text about solar cells.",
+        score=0.2,
+        source_location={"source_type": "pdf", "document_name": "solar.pdf", "page_number": 1},
+    )
+    gen = RAGGenerator(_AbstainLLM())
+    ans = gen.generate_answer(question="Who won the 2026 World Cup?", passages=[passage])
+    assert ans.evidence_status == EvidenceStatus.INSUFFICIENT
+    assert ans.citations == []
+    assert "[S1]" not in ans.answer
+    assert "[S2]" not in ans.answer
+    assert "[S3]" not in ans.answer
+    assert ans.answer.endswith(".")

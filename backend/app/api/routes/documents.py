@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 
-from app.api.dependencies import get_document_service
+from app.api.dependencies import get_app_settings, get_document_service
 from app.application.schemas.documents import (
     ChunkResponse,
     DocumentResponse,
@@ -12,11 +12,34 @@ from app.application.schemas.documents import (
     UploadItemResult,
 )
 from app.application.services.document_service import DocumentService
+from app.core.config import Settings
 from app.core.exceptions import DocuMindError
 from app.domain.entities.document import ProcessingStatus
 from app.domain.exceptions import DuplicateEntityError
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+_READ_CHUNK_BYTES = 1024 * 1024  # 1 MiB
+
+
+async def _read_bounded_upload(upload: UploadFile, max_bytes: int) -> bytes:
+    """Read an upload incrementally so oversized files cannot spike RAM."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            limit_mb = max_bytes / (1024 * 1024)
+            raise DocuMindError(
+                f"File exceeds maximum allowed size of {limit_mb:.1f} MB.",
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                error_code="file_too_large",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 @router.post(
@@ -29,6 +52,7 @@ async def upload_documents(
     collection_id: str = Form(..., description="Target collection ID"),
     files: list[UploadFile] = File(..., description="One or more PDF, DOCX, or TXT files"),
     service: DocumentService = Depends(get_document_service),
+    settings: Settings = Depends(get_app_settings),
 ) -> MultiUploadResponse:
     # Ensure collection exists before iterating through files so a bad ID returns 404 immediately.
     service.get_collection(collection_id)
@@ -40,7 +64,7 @@ async def upload_documents(
     for upload in files:
         filename = upload.filename or "unnamed"
         try:
-            data = await upload.read()
+            data = await _read_bounded_upload(upload, settings.max_upload_size_bytes)
             doc, warnings = service.ingest_bytes(
                 collection_id=collection_id,
                 filename=filename,

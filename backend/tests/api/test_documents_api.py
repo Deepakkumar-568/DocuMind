@@ -153,3 +153,27 @@ def test_corrupt_pdf_with_valid_header_marks_document_failed(client: TestClient)
     assert item["status"] == "failed"
     assert item["document"]["processing_status"] == "failed"
     assert item["document"]["error_message"]
+
+
+def test_oversized_upload_rejected_incrementally(client: TestClient) -> None:
+    """Regression test for BUG-QA-04: bounded chunked reader enforces max_upload_size_bytes."""
+    from app.api.dependencies import get_app_settings
+
+    col_id = _create_collection(client, "SizeLimit")
+    orig_settings = client.app.state.settings
+    small_settings = orig_settings.model_copy(update={"max_upload_size_mb": 1})
+    client.app.dependency_overrides[get_app_settings] = lambda: small_settings
+    try:
+        too_big = b"A" * (1024 * 1024 + 512)
+        resp = client.post(
+            "/api/v1/documents/upload",
+            data={"collection_id": col_id},
+            files=[("files", ("huge.txt", too_big, "text/plain"))],
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_app_settings, None)
+
+    assert resp.status_code == 200
+    item = resp.json()["results"][0]
+    assert item["status"] == "failed"
+    assert item["error_code"] == "file_too_large"

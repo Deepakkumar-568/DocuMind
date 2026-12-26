@@ -27,6 +27,10 @@ def test_docker_compose_wires_services_persistence_and_native_ollama() -> None:
     assert "host.docker.internal:host-gateway" in services["backend"]["extra_hosts"]
     assert services["backend"]["depends_on"]["qdrant"]["condition"] == "service_healthy"
     assert any("documind_data:/app/data" in v for v in services["backend"]["volumes"])
+    assert not any("./data" in v for v in services["backend"]["volumes"])
+    assert services["backend"]["ports"] == ["${BACKEND_PORT:-8001}:8000"]
+    assert services["frontend"]["ports"] == ["${FRONTEND_PORT:-8502}:8501"]
+    assert services["qdrant"]["ports"] == ["${QDRANT_PORT:-6333}:6333"]
 
     # Frontend talks only to backend service and depends on healthy backend.
     assert services["frontend"]["environment"]["DOCUMIND_API_URL"] == "http://backend:8000"

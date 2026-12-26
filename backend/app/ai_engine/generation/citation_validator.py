@@ -117,6 +117,21 @@ def strip_invalid_inline_citations(
     return "\n".join(lines).strip()
 
 
+def strip_all_citations(answer_text: str) -> str:
+    """Remove all [S#] citation tags (and leftover separator punctuation) from abstention text."""
+    labels = extract_cited_labels(answer_text)
+    if not labels:
+        return answer_text
+    cleaned = strip_invalid_inline_citations(answer_text, labels)
+    # Remove leftover comma/semicolon separators between stripped tags (e.g., "question. , , .")
+    cleaned = re.sub(r"(?:\s*[,;]\s*)+([.!?])", r"\1", cleaned)
+    cleaned = re.sub(r"([.!?])\s*(?:[,;]\s*)+([.!?])", r"\1", cleaned)
+    cleaned = re.sub(r"([.!?])\s*[.!?]+$", r"\1", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"[ \t]+([.,;:!?])", r"\1", cleaned)
+    return cleaned.strip()
+
+
 def looks_like_abstention(answer_text: str) -> bool:
     """Check whether the model explicitly indicated insufficient evidence."""
     return bool(_INSUFFICIENT_RE.search(answer_text))

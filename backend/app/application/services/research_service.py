@@ -19,6 +19,7 @@ from typing import Any
 from app.ai_engine.generation.citation_validator import (
     ValidatedCitation,
     looks_like_abstention,
+    strip_all_citations,
     strip_invalid_inline_citations,
     validate_citations,
 )
@@ -578,7 +579,10 @@ class ResearchService:
             )
 
         validation = validate_citations(final_text, global_source_map)
-        cleaned_summary = strip_invalid_inline_citations(final_text, validation.invalid_labels)
+        if validation.evidence_status == EvidenceStatus.INSUFFICIENT:
+            cleaned_summary = strip_all_citations(final_text)
+        else:
+            cleaned_summary = strip_invalid_inline_citations(final_text, validation.invalid_labels)
         logger.info(
             "Summarization complete detail=%s chunks=%d/%d batches=%d reduce_rounds=%d "
             "prompt_toks=%d comp_toks=%d load_ms=%.1f total_ms=%.1f cites=%d",
