@@ -248,7 +248,6 @@ The following results were recorded during the retrieval experiments.
 ### End-to-End Evaluation
 
 The Phase 7 evaluation recorded the following results:
-
 | Metric | Result |
 |---|---:|
 | Context Precision@5 | 0.8972 |
