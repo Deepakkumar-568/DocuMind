@@ -26,7 +26,11 @@ RUN groupadd --system documind && useradd --system --gid documind --create-home 
 COPY requirements.txt /app/requirements.txt
 # Exclude Streamlit/frontend-only packages inside the backend image via requirements-backend.txt.
 COPY requirements-backend.txt /app/requirements-backend.txt
-RUN pip install --no-cache-dir -r /app/requirements-backend.txt
+# Install CPU-only PyTorch first so Linux/ARM64 builds do not pull multi-GB NVIDIA CUDA wheels.
+RUN pip install --no-cache-dir --default-timeout=300 --retries=10 \
+    --index-url https://download.pytorch.org/whl/cpu "torch>=2.4.0,<3.0.0" \
+    && pip install --no-cache-dir --default-timeout=300 --retries=10 \
+    -r /app/requirements-backend.txt
 
 COPY backend/app /app/backend/app
 

@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN groupadd --system documind && useradd --system --gid documind --create-home documind
 
 COPY requirements-frontend.txt /app/requirements-frontend.txt
-RUN pip install --no-cache-dir -r /app/requirements-frontend.txt
+RUN pip install --no-cache-dir --default-timeout=300 --retries=10 -r /app/requirements-frontend.txt
 
 COPY .streamlit /app/.streamlit
 COPY frontend /app/frontend

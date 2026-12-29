@@ -530,7 +530,7 @@ This stops and removes the containers and network while preserving named volumes
 
 Use `docker compose down -v` only when you intentionally want to delete the Docker volumes and their stored data.
 
-**Deployment status:** Docker configuration and deployment tests have been prepared. Full container build, startup, and runtime verification are still pending.
+**Deployment status:** Verified live on Apple Silicon macOS (Docker Desktop `29.10.2`, Compose `v5.8.1`, `linux/arm64`). The backend installs CPU-only PyTorch (`torch-2.16.0+cpu`, avoiding multi-GB CUDA wheels). All three containers start healthy (`qdrant:6333`, `backend:8001`, `frontend:8502`), communicate with remote Qdrant and native macOS Ollama (`host.docker.internal:11434`), pass `13/13` live E2E checks (upload, CPU embeddings, dense/BM25/hybrid retrieval, grounded chat, abstention, streamed summarization, comparison, and `docker compose restart` persistence), and were verified across all 5 pages in Chrome via Chrome DevTools MCP (`0` JS errors).
 
 ---
 
@@ -555,7 +555,7 @@ The latest QA run completed with:
 
 The QA process also included API, database, document upload, citation, safety, and application-page checks.
 
-Native application smoke tests passed. Docker runtime and real Chrome browser automation remain separate verification tasks.
+Native application smoke tests, full Docker runtime E2E verification (`13/13` passed, including restart persistence), and live Chrome DevTools MCP checks across all five pages passed.
 
 ---
 
@@ -568,7 +568,7 @@ Native application smoke tests passed. Docker runtime and real Chrome browser au
 - OCR requires an external Tesseract installation and is not enabled by default.
 - DOCX table extraction is not yet implemented.
 - Ragas was evaluated but not integrated because of dependency compatibility issues; custom evaluation metrics are used instead.
-- Full Docker runtime verification and automated real-browser screenshots are pending.
+- `qdrant-client 1.21.0` vs `qdrant/qdrant:v1.13.4` exceeds Qdrant's official `±1` minor-version compatibility window (logs a startup warning; current upsert/search/persistence checks pass). Upgrade to `qdrant/qdrant:v1.21.0` on a fresh Docker volume rather than jumping a populated volume across 8 minor versions.
 
 ---
 
@@ -591,6 +591,14 @@ Additional technical documentation is available in the `docs/` directory.
 
 ---
 
+<<<<<<< HEAD
+=======
+## Project Status
+
+The core document ingestion, retrieval, generation, research analysis, evaluation, and native macOS application workflows have been implemented and tested.
+
+The project is complete for local macOS native and Docker Compose deployment (with native Ollama), verified across automated tests, live E2E checks, persistence tests, and Chrome DevTools MCP browser inspection. See [DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md) for details and future production-hardening gaps.
+>>>>>>> d8e3f4b (chore: verify Docker deployment, use CPU PyTorch, and polish Streamlit nav)
 
 **Repository:** [DocuMind on GitHub](https://github.com/Deepakkumar-568/DocuMind)
 

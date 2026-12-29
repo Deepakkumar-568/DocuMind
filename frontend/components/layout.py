@@ -78,6 +78,23 @@ CUSTOM_CSS = """
     color: var(--dm-accent);
     font-weight: 600;
   }
+  a[data-testid="stPageLink-NavLink"] {
+    border-radius: 7px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--dm-text-body);
+    text-decoration: none;
+  }
+  a[data-testid="stPageLink-NavLink"]:hover {
+    background-color: var(--dm-surface-muted);
+    color: var(--dm-text);
+  }
+  a[data-testid="stPageLink-NavLink"][aria-current="page"] {
+    background-color: var(--dm-accent-soft);
+    color: var(--dm-accent);
+    font-weight: 600;
+  }
 
   /* Brand mark inside sidebar */
   .dm-brand {
@@ -419,6 +436,12 @@ def render_sidebar_brand(*, subtitle: str = "Document Intelligence") -> None:
         f"</div>",
         unsafe_allow_html=True,
     )
+    st.page_link("app.py", label="Dashboard")
+    st.page_link("pages/1_Document_Library.py", label="Document Library")
+    st.page_link("pages/2_AI_Research_Chat.py", label="AI Research Chat")
+    st.page_link("pages/4_Research_Analysis.py", label="Research Analysis")
+    st.page_link("pages/3_Evaluation_Center.py", label="Evaluation Center")
+    st.divider()
 
 
 def render_page_header(title: str, subtitle: str, *, eyebrow: str | None = None) -> None:
